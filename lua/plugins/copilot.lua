@@ -6,7 +6,7 @@ return {
       auto_trigger = true, -- Automatically start autocomplete suggestions
       debounce = 75,
       keymap = {
-        accept = "<C-y>",
+        accept = "<C-j>",
         accept_word = false,
         accept_line = false,
         next = "<C-n>",

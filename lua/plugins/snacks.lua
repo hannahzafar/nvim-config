@@ -1,4 +1,10 @@
 return {
+    {
+    "folke/persistence.nvim", -- needed for startup dashboard
+    event = "BufReadPre",
+    opts = {},
+  },
+  {
   "folke/snacks.nvim",
   priority = 1000,
   lazy = false,
@@ -8,8 +14,7 @@ return {
         matcher = {fuzzy = false },
         title = "Snacks picker",
         layout = {
-          position = "bottom",     -- Anchors the popup near the bottom
-          width = 0.6,             -- Takes up 60% of the screen width
+          position = "bottom",     -- Anchors the popup near the bottom width = 0.6,             -- Takes up 60% of the screen width
           height = 10,             -- Only 10 lines tall maximum
           border = "rounded",
           box = "vertical",
@@ -90,4 +95,6 @@ Snacks.dashboard() end, desc = "Open Dashboard in hsplit" },
       enabled = true,
     }
   },
+  },
 }
+

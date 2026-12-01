@@ -2,10 +2,10 @@ return {
   'nvim-lualine/lualine.nvim',
   dependencies = { 'nvim-tree/nvim-web-devicons' },
   config = function()
-    local default_lualine_a = { 'mode'}
-    local default_lualine_b = {'branch', 'diff', 'diagnostics'}
-    local filename_path_mode = 1 -- Toggle state: 0 = filename only, 1 = relative path (default)
-    local default_lualine_x = {'encoding', 'fileformat', 'filetype'}
+    local default_lualine_a ={ { 'mode', fmt = function(str) return str:sub(1,1) end } }
+    local default_lualine_b = {'branch'}
+    local filename_path_mode = 0 -- Toggle state: 0 = filename only (default), 1 = relative path
+    local default_lualine_x = {}
 
     local function require_lualine_setup(LUALINE_A, LUALINE_B, PATH_MODE, LUALINE_X)
       require('lualine').setup{
@@ -45,14 +45,14 @@ return {
       local mode, lualine_a, lualine_b, lualine_x
       if filename_path_mode == 0 then
         mode = "SHORT"
-        lualine_a ={ { 'mode', fmt = function(str) return str:sub(1,1) end } }
-        lualine_b = {'branch'}
-        lualine_x = {}
-      else
-        mode = "DEFAULT"
         lualine_a = default_lualine_a
         lualine_b = default_lualine_b
         lualine_x = default_lualine_x
+      else
+        mode = "LONG"
+        lualine_a = { 'mode'}
+        lualine_b = {'branch', 'diff', 'diagnostics'}
+        lualine_x = {'encoding', 'fileformat', 'filetype'}
       end
 
       -- Update lualine configuration and notify
