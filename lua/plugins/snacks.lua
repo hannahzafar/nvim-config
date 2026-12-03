@@ -1,11 +1,48 @@
+-- Adds a marker to file pickers when a file has unsaved changes in an open buffer.
+-- Paths are resolved with fs_realpath because HPC paths often alias (e.g. /discover -> /gpfsm/dnb33)
+local function unsaved_marker()
+  return {
+    col = 0,
+    virt_text = { { "[+]", "NeoTreeModified" }, { " " } },
+    virt_text_pos = "right_align",
+    hl_mode = "combine",
+  }
+end
+
+local function unsaved_buffer_format(item, picker)
+  local ret = Snacks.picker.format.buffer(item, picker)
+  if item.buf and vim.bo[item.buf].modified then
+    table.insert(ret, unsaved_marker())
+  end
+  return ret
+end
+
+local function unsaved_file_format(item, picker)
+  local ret = Snacks.picker.format.file(item, picker)
+  if item.file and not item.dir then
+    local path = item.file
+    if not vim.startswith(path, "/") then
+      path = vim.fs.joinpath(picker:cwd(), path)
+    end
+    path = vim.uv.fs_realpath(path) or path
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+      local name = vim.bo[buf].modified and vim.api.nvim_buf_get_name(buf) or ""
+      if name ~= "" and (vim.uv.fs_realpath(name) or name) == path then
+        table.insert(ret, unsaved_marker())
+        break
+      end
+    end
+  end
+  return ret
+end
+
 return {
-    {
-    "folke/persistence.nvim", -- needed for startup dashboard
-    event = "BufReadPre",
-    opts = {},
-  },
   {
   "folke/snacks.nvim",
+  dependencies = {
+    { "nvim-lua/plenary.nvim" },
+    { "Shatur/neovim-session-manager"},
+  },
   priority = 1000,
   lazy = false,
   keys = {
@@ -24,16 +61,44 @@ return {
       desc = "Snacks Buffer Exact Search" }, -- Substitute native forward search with Snacks lines picker
     { "<leader>>", function() Snacks.picker.resume() end, desc = "Snacks Resume Search" }, -- resume search
     { '<leader>bd', function() Snacks.bufdelete() end, desc = 'Buffer delete' },
+    { '<leader>bf', function() Snacks.picker.lines() end, desc = 'Fuzzy find in current buffer' },
     { '<leader>i', function() Snacks.notifier.show_history() end, desc = 'Notifications history' },
     { "<leader>d", function() vim.cmd("vsplit")
 Snacks.dashboard() end, desc = "Open Dashboard vsplit" },
     { "<leader>D", function() vim.cmd("split")
 Snacks.dashboard() end, desc = "Open Dashboard in hsplit" },
+
+    -- Pickers (replaces the former Telescope search keys)
+    { '<leader>sh', function() Snacks.picker.help() end, desc = 'Search Help' },
+    { '<leader>sk', function() Snacks.picker.keymaps() end, desc = 'Search Keymaps' },
+    { '<leader>sf', function() Snacks.picker.files() end, desc = 'Search Files' },
+    { '<leader>ss', function() Snacks.picker.pickers() end, desc = 'Search Pickers' },
+    { '<leader>sw', function() Snacks.picker.grep_word() end, desc = 'Search current word/selection' },
+    { '<leader>sd', function() Snacks.picker.diagnostics() end, desc = 'Search Diagnostics' },
+    { '<leader>sr', function() Snacks.picker.resume() end, desc = 'Search Resume' },
+    { '<leader><leader>', function() Snacks.picker.buffers() end, desc = 'Find existing buffers' },
+    { '<leader>s.', function() Snacks.picker.recent() end, desc = 'Search Recent Files' },
+    { '<leader>sg', function()
+        Snacks.picker.grep({ title = 'Grep in ' .. vim.fn.pathshorten(vim.fn.fnamemodify(vim.fn.getcwd(), ':~')) })
+      end, desc = 'Live Grep in CWD' },
+    { '<leader>sG', function() Snacks.picker.grep({ args = { '-l' } }) end, desc = 'Grep (files only)' },
+    { '<leader>s/', function() Snacks.picker.grep_buffers() end, desc = 'Search in Open Files' },
+    { '<leader>sn', function() Snacks.picker.files({ cwd = vim.fn.stdpath('config') }) end, desc = 'Search Neovim files' },
+    { '<leader>sN', function() Snacks.picker.grep({ cwd = vim.fn.stdpath('config') }) end, desc = 'Search Neovim files with Grep' },
+
     {'<leader>gb', function() Snacks.git.blame_line() end,  desc = 'Git [b]lame line' },
-    {'<leader>gg', function() Snacks.lazygit() end,  desc = 'Lazygit' },
+    {'<leader>gg', function()
+        if vim.api.nvim_win_get_config(0).relative == "" then
+          vim.g.lazygit_return_win = vim.api.nvim_get_current_win()
+        end
+        Snacks.lazygit()
+      end,  desc = 'Lazygit' },
     -- { "<leader>gh", function() Snacks.lazygit.log_file() end, desc = "Lazygit Current File History" },
     -- { "<leader>gi", function() Snacks.lazygit.log() end, desc = "Lazygit Log" },
     {'<leader>gl', function() Snacks.picker.git_log_file() end,  desc = 'Git [l]og file' },
+    {'<leader>gc', function() Snacks.picker.git_log() end, desc = 'Git [c]ommits' },
+    {'<leader>gf', function() Snacks.picker.git_files() end, desc = 'Git [f]iles' },
+    {'<leader>gm', function() Snacks.picker.git_status() end, desc = 'Git [m]odified files' },
     {'<leader>z', function() Snacks.zen() end,  desc = 'Zen mode' },
   },
   opts = {
@@ -41,12 +106,27 @@ Snacks.dashboard() end, desc = "Open Dashboard in hsplit" },
 
     -- Replace alpha
     dashboard = {
+      preset = {
+        keys = {
+          { icon = " ", key = "f", desc = "Find File", action = ":lua Snacks.dashboard.pick('files')" },
+          { icon = " ", key = "n", desc = "New File", action = ":ene | startinsert" },
+          { icon = " ", key = "g", desc = "Find Text", action = ":lua Snacks.dashboard.pick('live_grep')" },
+          { icon = " ", key = "r", desc = "Recent Files", action = ":lua Snacks.dashboard.pick('oldfiles')" },
+          { icon = " ", key = "p", desc = "Projects", action = ":NeovimProjectDiscover" },
+          { icon = " ", key = "s", desc = "Restore Session", action = ":NeovimProjectLoadRecent" } ,-- Replace `section = "session"` with `neovim-project`'s command:
+
+          { icon = " ", key = "c", desc = "Config", action = ":lua Snacks.dashboard.pick('files', {cwd = vim.fn.stdpath('config')})" },
+          { icon = "󰒲 ", key = "l", desc = "Lazy", action = ":Lazy" },
+          { icon = " ", key = "q", desc = "Quit", action = ":qa" },
+        },
+      },
+
         sections = {
         { section = "header" },
-        { icon = " ", title = "Recent Files", section = "recent_files", indent = 2, padding = 1 },
-        { icon = " ", title = "Projects", section = "projects", indent = 2, padding = 1 },
+        { icon = "", title = "Recent Files", section = "recent_files", indent = 2, padding = 1 },
+        { icon = "", title = "Recent Projects", section = "projects", indent = 2, padding = 1 },
         {
-          icon = " ",
+          icon = "",
           title = "Git Status",
           section = "terminal",
           enabled = function()
@@ -70,7 +150,20 @@ Snacks.dashboard() end, desc = "Open Dashboard in hsplit" },
     input = {
       enabled = true,
     },
-    lazygit = { enabled = true },
+    lazygit = {
+      enabled = true,
+      config = {
+        quitOnTopLevelReturn = true,
+        gui = {
+          showCommandLog = false,
+        },
+        os = {
+          editPreset = "",
+          edit = [[nvim --server "$NVIM" --remote-expr "v:lua.require'config.lazygit'.open('{{filename}}', 1)"]],
+          editAtLine = [[nvim --server "$NVIM" --remote-expr "v:lua.require'config.lazygit'.open('{{filename}}', {{line}})"]],
+        },
+      },
+    },
     -- Replace nvim-notify
     notifier = {
       enabled = true,
@@ -84,6 +177,25 @@ Snacks.dashboard() end, desc = "Open Dashboard in hsplit" },
     -- Picker for search
     picker = {
       enabled = true,
+      sources = {
+        buffers = {
+          format = unsaved_buffer_format,
+          win = {
+            input = {
+              keys = {
+                ["dd"] = { "bufdelete", mode = "n" },
+                ["s"] = { "edit_vsplit", mode = "n" },
+                ["S"] = { "edit_split", mode = "n" },
+              },
+            },
+            list = { keys = { ["s"] = "edit_vsplit", ["S"] = "edit_split" } },
+          },
+        },
+        files = { format = unsaved_file_format },
+        grep = { format = unsaved_file_format },
+        git_files = { format = unsaved_file_format },
+        recent = { format = unsaved_file_format },
+      },
       win = {
         input = { wo = {winbar = ""} },
         list = { wo = {winbar = ""} },
@@ -92,9 +204,8 @@ Snacks.dashboard() end, desc = "Open Dashboard in hsplit" },
     },
     quickfile = { enabled = true },
     zen = {
-      enabled = true,
+      enabled = false,
     }
   },
   },
 }
-

@@ -7,11 +7,11 @@ return {
       "/discover/nobackup/hzafar/tools-team-misc/projects/EarthNow/",
       "/discover/nobackup/hzafar/EarthNow/",
       "/gpfsm/dswdev/gmao-tools/Visualization/",
+      "/gpfsm/dhome/hzafar/.config/nvim/",
     },
-    last_session_on_startup = false,
     dashboard_mode = true,
     picker = {
-      type = "telescope",
+      type = "snacks",
     },
   },
   init = function()
@@ -20,14 +20,13 @@ return {
   end,
   dependencies = {
     { "nvim-lua/plenary.nvim" },
-    { "nvim-telescope/telescope.nvim" },
-    { "Shatur/neovim-session-manager" },
+    { "Shatur/neovim-session-manager"},
   },
   lazy = false,
+  priority = 100,
   keys = {
-    {"<leader>pf", ":Telescope neovim-project discover<CR>", desc = "Find Projects" },
-    {"<leader>ph", ":Telescope neovim-project history<CR>", desc = "Project History" },
+    {"<leader>pf", ":NeovimProjectDiscover<CR>", desc = "Find Projects" },
+    {"<leader>ph", ":NeovimProjectHistory<CR>", desc = "Project History" },
     {"<leader>pr", ":NeovimProjectLoadRecent<CR>", desc = "Project Load Recent" },
   },
-  priority = 100,
 }
