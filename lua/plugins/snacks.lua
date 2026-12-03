@@ -183,57 +183,41 @@ Snacks.dashboard() end, desc = "Open Dashboard in hsplit" },
       sources = {
         buffers = {
           format = unsaved_buffer_format,
-          win = {
-            input = {
-              keys = {
-                ["dd"] = { "bufdelete", mode = "n" },
-                ["s"] = { "edit_vsplit", mode = "n" },
-                ["S"] = { "edit_split", mode = "n" },
-              },
-            },
-            list = { keys = { ["s"] = "edit_vsplit", ["S"] = "edit_split" } },
-          },
+          -- win = {
+          --   input = {
+          --     keys = {
+          --       ["dd"] = { "bufdelete", mode = "n" },
+          --     },
+          --   },
+          --   },
         },
-        files = { format = unsaved_file_format,
-        win = {
-            input = {
-              keys = {
-                ["s"] = { "edit_vsplit", mode = "n" },
-                ["S"] = { "edit_split", mode = "n" },
-              },
-            },
-          },
+        files = { format = unsaved_file_format, },
+        grep = { format = unsaved_file_format, },
+        git_files = { format = unsaved_file_format },
+        recent = { format = unsaved_file_format },
+        win = { -- I don't recall what this is for
+          input = { wo = {winbar = ""} },
+          list = { wo = {winbar = ""} },
+          preview = { wo = {winbar = ""} },
         },
-        grep = { format = unsaved_file_format },
-        git_files = { format = unsaved_file_format,
-        win = {
-          input = {
-            keys = {
-              ["s"] = { "edit_vsplit", mode = "n" },
-              ["S"] = { "edit_split", mode = "n" },
-            },
-          },
-        },
-      },
-        recent = { format = unsaved_file_format,
-        win = {
-          input = {
-            keys = {
-              ["s"] = { "edit_vsplit", mode = "n" },
-              ["S"] = { "edit_split", mode = "n" },
-            },
-          },
-        },
-      },
       },
       win = {
-        input = { wo = {winbar = ""} },
-        list = { wo = {winbar = ""} },
-        preview = { wo = {winbar = ""} },
+        input = {
+          keys = {
+            -- ["dd"] = { "bufdelete", mode = "n" },
+            ["s"] = { "edit_vsplit", mode = "n" },
+            ["S"] = { "edit_split", mode = "n" },
+          },
+        },
+      },
+      list = { keys = {
+        ["s"] = {"edit_vsplit", mode = "n"},
+        ["S"] = {"edit_split" , mode = "n" },
+        },
       },
     },
     quickfile = { enabled = true },
-    zen = { enabled = false},
+    zen = { enabled = false },
   },
   },
 }
