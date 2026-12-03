@@ -85,6 +85,7 @@ Snacks.dashboard() end, desc = "Open Dashboard in hsplit" },
     { '<leader>s/', function() Snacks.picker.grep_buffers() end, desc = 'Search in Open Files' },
     { '<leader>sn', function() Snacks.picker.files({ cwd = vim.fn.stdpath('config') }) end, desc = 'Search Neovim files' },
     { '<leader>sN', function() Snacks.picker.grep({ cwd = vim.fn.stdpath('config') }) end, desc = 'Search Neovim files with Grep' },
+    { '<leader>sz', function() Snacks.picker.zoxide() end, desc = 'Search zoxide directories' },
 
     {'<leader>gb', function() Snacks.git.blame_line() end,  desc = 'Git [b]lame line' },
     {'<leader>gg', function()
@@ -192,6 +193,32 @@ Snacks.dashboard() end, desc = "Open Dashboard in hsplit" },
           },
         },
         files = { format = unsaved_file_format },
+        zoxide = {
+          -- preview = "none",
+          -- confirm = function(picker, item)
+          --   picker:close()
+          --   if not item then
+          --     return
+          --   end
+          --   local session_loaded = false
+          --   vim.api.nvim_create_autocmd("SessionLoadPost", {
+          --     once = true,
+          --     callback = function()
+          --       session_loaded = true
+          --     end,
+          --   })
+          --   vim.defer_fn(function()
+          --     if not session_loaded then
+          --       Snacks.picker.files({ preview = "none" })
+          --     end
+          --   end, 100)
+          --   vim.fn.chdir(item.file)
+          --   local session = Snacks.dashboard.sections.session()
+          --   if session then
+          --     vim.cmd(session.action:sub(2))
+          --   end
+          -- end,
+        },
         grep = { format = unsaved_file_format },
         git_files = { format = unsaved_file_format },
         recent = { format = unsaved_file_format },
