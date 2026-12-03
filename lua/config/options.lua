@@ -36,7 +36,6 @@ vim.o.ignorecase = true
 vim.o.smartcase = true
 
 -- Keep signcolumn on by default
-vim.o.signcolumn = 'yes'
 -- expand sign column for marks
 vim.opt.signcolumn = "auto:2"
 
@@ -99,7 +98,7 @@ vim.o.foldenable = true
 -- Setup clipboard on discover
 -- Stolen from TJ Devries:
 -- https://github.com/tjdevries/config.nvim/blob/master/plugin/clipboard.lua
-if vim.env.SSH_CONNECTION then
+if vim.env.SSH_CONNECTION or vim.env.SSH_TTY or vim.env.SSH_CLIENT then
   local function vim_paste()
     local content = vim.fn.getreg('"')
     return vim.split(content, "\n")
