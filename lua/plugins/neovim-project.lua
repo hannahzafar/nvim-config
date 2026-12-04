@@ -9,6 +9,7 @@ return {
       "/gpfsm/dswdev/gmao-tools/Visualization/",
       "/gpfsm/dhome/hzafar/.config/nvim/",
     },
+    last_session_on_startup = false,
     dashboard_mode = true,
     picker = {
       type = "snacks",

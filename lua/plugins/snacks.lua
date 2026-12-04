@@ -39,9 +39,12 @@ end
 return {
   {
   "folke/snacks.nvim",
-  dependencies = {
-    { "nvim-lua/plenary.nvim" },
-    { "Shatur/neovim-session-manager"},
+  dependencies = {"folke/persistence.nvim", -- needed for session restore (separate from project management)
+    event = "BufReadPre", -- Starts saving sessions as soon as you open any real file
+    opts = {
+      -- Saves to ~/.local/state/nvim/sessions/ by default
+    need = 1, -- Minimum number of file buffers required to save a session
+    },
   },
   priority = 1000,
   lazy = false,
@@ -113,8 +116,8 @@ Snacks.dashboard() end, desc = "Open Dashboard in hsplit" },
           { icon = " ", key = "g", desc = "Find Text", action = ":lua Snacks.dashboard.pick('live_grep')" },
           { icon = " ", key = "r", desc = "Recent Files", action = ":lua Snacks.dashboard.pick('oldfiles')" },
           { icon = " ", key = "p", desc = "Projects", action = ":NeovimProjectDiscover" },
-          { icon = " ", key = "s", desc = "Restore Session", action = ":NeovimProjectLoadRecent" } ,-- Replace `section = "session"` with `neovim-project`'s command:
-
+          { icon = " ", key = "s", desc = "Restore CWD Session", section = "session" },
+          -- { icon = "  ", key = "S", desc = "Restore Last Session", action = function() require("persistence").load({ last = true }) end },
           { icon = " ", key = "c", desc = "Config", action = ":lua Snacks.dashboard.pick('files', {cwd = vim.fn.stdpath('config')})" },
           { icon = "󰒲 ", key = "l", desc = "Lazy", action = ":Lazy" },
           { icon = " ", key = "q", desc = "Quit", action = ":qa" },
@@ -124,7 +127,7 @@ Snacks.dashboard() end, desc = "Open Dashboard in hsplit" },
         sections = {
         { section = "header" },
         { icon = "", title = "Recent Files", section = "recent_files", indent = 2, padding = 1 },
-        { icon = "", title = "Recent Projects", section = "projects", indent = 2, padding = 1 },
+        { icon = "", title = "Recent Projects", section = "projects", indent = 2, padding = 1 }, -- This is different from neovim projects plugin
         {
           icon = "",
           title = "Git Status",
