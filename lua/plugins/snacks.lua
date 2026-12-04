@@ -60,8 +60,8 @@ return {
       end,
       desc = "Snacks Buffer Exact Search" }, -- Substitute native forward search with Snacks lines picker
     { "<leader>>", function() Snacks.picker.resume() end, desc = "Snacks Resume Search" }, -- resume search
-    { '<leader>bd', function() Snacks.bufdelete() end, desc = 'Buffer delete' },
-    { '<leader>bf', function() Snacks.picker.lines() end, desc = 'Fuzzy find in current buffer' },
+    -- { '<leader>bd', function() Snacks.bufdelete() end, desc = 'Buffer delete' },
+    { '<leader>#', function() Snacks.picker.lines() end, desc = 'Snacks Buffer Fuzzy Search' },
     { '<leader>i', function() Snacks.notifier.show_history() end, desc = 'Notifications history' },
     { "<leader>d", function() vim.cmd("vsplit")
 Snacks.dashboard() end, desc = "Open Dashboard vsplit" },
@@ -99,7 +99,7 @@ Snacks.dashboard() end, desc = "Open Dashboard in hsplit" },
     {'<leader>gc', function() Snacks.picker.git_log() end, desc = 'Git [c]ommits' },
     {'<leader>gf', function() Snacks.picker.git_files() end, desc = 'Git [f]iles' },
     {'<leader>gm', function() Snacks.picker.git_status() end, desc = 'Git [m]odified files' },
-    {'<leader>z', function() Snacks.zen() end,  desc = 'Zen mode' },
+    -- {'<leader>z', function() Snacks.zen() end,  desc = 'Zen mode' },
   },
   opts = {
     bigfile = { enabled = true },
@@ -191,10 +191,37 @@ Snacks.dashboard() end, desc = "Open Dashboard in hsplit" },
             list = { keys = { ["s"] = "edit_vsplit", ["S"] = "edit_split" } },
           },
         },
-        files = { format = unsaved_file_format },
+        files = { format = unsaved_file_format,
+        win = {
+            input = {
+              keys = {
+                ["s"] = { "edit_vsplit", mode = "n" },
+                ["S"] = { "edit_split", mode = "n" },
+              },
+            },
+          },
+        },
         grep = { format = unsaved_file_format },
-        git_files = { format = unsaved_file_format },
-        recent = { format = unsaved_file_format },
+        git_files = { format = unsaved_file_format,
+        win = {
+          input = {
+            keys = {
+              ["s"] = { "edit_vsplit", mode = "n" },
+              ["S"] = { "edit_split", mode = "n" },
+            },
+          },
+        },
+      },
+        recent = { format = unsaved_file_format,
+        win = {
+          input = {
+            keys = {
+              ["s"] = { "edit_vsplit", mode = "n" },
+              ["S"] = { "edit_split", mode = "n" },
+            },
+          },
+        },
+      },
       },
       win = {
         input = { wo = {winbar = ""} },
@@ -203,9 +230,7 @@ Snacks.dashboard() end, desc = "Open Dashboard in hsplit" },
       },
     },
     quickfile = { enabled = true },
-    zen = {
-      enabled = false,
-    }
+    zen = { enabled = false},
   },
   },
 }
