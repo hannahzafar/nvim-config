@@ -29,12 +29,33 @@ return {
     },
     window = {
       mappings = {
+        -- Copy filename key
         ["y"] = function(state)
           local node = state.tree:get_node()
-          local filename = node.name -- Gets just the name, not the path
+          local filename = node.name 
           vim.fn.setreg("+", filename)
           vim.notify("Copied filename: " .. filename)
         end,
+        -- Copy relative path to file
+        ["Y"] = {
+          function(state)
+            local node = state.tree:get_node()
+            local path = vim.fn.fnamemodify(node:get_id(), ":.")
+            vim.fn.setreg("+", path)
+            vim.notify("Copied relative path: " .. path)
+          end,
+          desc = "Copy Relative Path",
+        },
+        -- Copy absolute path
+        ["gy"] = {
+          function(state)
+            local node = state.tree:get_node()
+            local path = node:get_id()
+            vim.fn.setreg("+", path)
+            vim.notify("Copied absolute path: " .. path)
+          end,
+          desc = "Copy Absolute Path",
+        },
       }
     }
   },
