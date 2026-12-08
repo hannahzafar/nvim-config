@@ -88,6 +88,7 @@ Snacks.dashboard() end, desc = "Open Dashboard in hsplit" },
     { '<leader>s/', function() Snacks.picker.grep_buffers() end, desc = 'Search in Open Files' },
     { '<leader>sn', function() Snacks.picker.files({ cwd = vim.fn.stdpath('config') }) end, desc = 'Search Neovim files' },
     { '<leader>sN', function() Snacks.picker.grep({ cwd = vim.fn.stdpath('config') }) end, desc = 'Search Neovim files with Grep' },
+    { '<leader>sz', function() Snacks.picker.zoxide() end, desc = 'Search zoxide directories' },
 
     {'<leader>gb', function() Snacks.git.blame_line() end,  desc = 'Git [b]lame line' },
     {'<leader>gg', function()
