@@ -1,13 +1,13 @@
 return {
   "coffebar/neovim-project",
   opts = {
-    scope_chdir= "tab", -- change the working directory for the current tab only
     projects = {
       -- define project roots
       "/discover/nobackup/hzafar/tools-team-misc/projects/EarthNow/",
       "/discover/nobackup/hzafar/EarthNow/",
       "/gpfsm/dswdev/gmao-tools/Visualization/",
       "/gpfsm/dhome/hzafar/.config/nvim/",
+      "/home/wputman/IDL_BASE",
     },
     last_session_on_startup = false,
     dashboard_mode = true,
