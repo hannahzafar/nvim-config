@@ -39,8 +39,34 @@ end
 return {
   {
   "folke/snacks.nvim",
-  dependencies = {"folke/persistence.nvim", -- needed for session restore (separate from project management)
+    dependencies = {"folke/persistence.nvim", -- needed for session restore (separate from project management)
     event = "BufReadPre", -- Starts saving sessions as soon as you open any real file
+    init = function()
+      -- Remove "terminal" and "blank" from sessionoptions so Neovim doesn't try to restore dead UIs
+      vim.opt.sessionoptions = {
+        "buffers",
+        "curdir",
+        "tabpages",
+        "winsize",
+        "help",
+        "globals",
+        "skiprtp",
+        "folds",
+      }
+      -- Close Neo-tree and Snacks terminals right before persistence.nvim saves
+      vim.api.nvim_create_autocmd("User", {
+        pattern = "PersistenceSavePre",
+        callback = function()
+          pcall(vim.cmd, "Neotree close")
+          for _, win in ipairs(vim.api.nvim_list_wins()) do
+            local buf = vim.api.nvim_win_get_buf(win)
+            if vim.bo[buf].filetype == "snacks_terminal" or vim.bo[buf].buftype == "terminal" then
+              vim.api.nvim_win_close(win, true)
+            end
+          end
+        end,
+      })
+    end,
     opts = {
       -- Saves to ~/.local/state/nvim/sessions/ by default
     need = 1, -- Minimum number of file buffers required to save a session
